@@ -14,7 +14,7 @@ Số liệu người dùng nhập chỉ được lưu trong trình duyệt của
 Cách khuyên dùng (tự mở trình duyệt, không bị hiện bản cũ do trình duyệt lưu tạm):
 
 ```
-python D:\doansl\cong_cu\chay.py
+python chay.py
 ```
 
 Cửa sổ dòng lệnh sẽ in địa chỉ (thường là http://localhost:8765; nếu cổng bận thì 8766, 8767...).
