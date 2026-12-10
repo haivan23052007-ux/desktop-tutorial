@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm thử mô hình tính toán</title>
+<style>
+  body { font: 15px/1.5 system-ui, "Segoe UI", Arial, sans-serif; margin: 16px; color: #1d232b; background: #fff; }
+  h1 { font-size: 1.3rem; }
+  p { max-width: 760px; }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 8px 0 24px; }
+  th, td { border: 1px solid #ccd1d7; padding: 5px 8px; text-align: right; vertical-align: top; }
+  th { background: #eef1f5; }
+  td:first-child, td:nth-child(2), th:first-child, th:nth-child(2) { text-align: left; }
+  .dat { color: #1e7a46; font-weight: 600; }
+  .truot { color: #a8331f; font-weight: 600; }
+  .tong { font-weight: 600; font-size: 1.05rem; }
+</style>
+</head>
+<body>
+<h1>Kiểm thử mô hình tính toán (Mục 3.7, 4.5)</h1>
+<p>Trang này chạy mô hình mô phỏng của công cụ (<code>mo_hinh.js</code>) và so với công thức đóng tính độc lập.
+Quy ước: lãi tính theo tháng (lãi năm ÷ 12), gửi cuối kỳ. Tiêu chí đạt đặt trước khi chạy: sai lệch tuyệt đối ≤ 1 đồng;
+số tháng đạt mục tiêu phải trùng với công thức đóng (làm tròn lên).</p>
+<div id="kq"></div>
+
+<script src="mo_hinh.js"></script>
+<script>
+(function () {
+  var M = window.MoHinh;
+  var NGUONG = 1; // đồng
+  var f = function (v) { return isFinite(v) ? Math.round(v).toLocaleString("vi-VN") : String(v); };
+  var f4 = function (v) { return isFinite(v) ? v.toFixed(6) : String(v); };
+  var ca = [];
+
+  function them(nhom, ma, mota, thamSo, congCu, congThuc, kieu) {
+    var lech = Math.abs(congCu - congThuc);
+    var dat = kieu === "bang" ? congCu === congThuc : (isFinite(lech) ? lech <= NGUONG : congCu === congThuc);
+    ca.push({ nhom: nhom, ma: ma, mota: mota, thamSo: thamSo, congCu: congCu, congThuc: congThuc, lech: lech, dat: dat, kieu: kieu });
+  }
+
+  // ---- T1: gửi cố định, không lãi, không lạm phát ----
+  (function () {
+    var G = 12e6, n = 12, r = 0;
+    var P = M.canDeDanh(G, 0, n, r);
+    them("T", "T1a", "Số tiền cần để dành/tháng", "G = 12 tr, n = 12, lãi 0%", P, (G - 0) / n);
+    var kq = M.moPhong({ G: G, PV: 0, S: P, n: n, laiNam: 0 });
+    them("T", "T1b", "Số dư tháng 12 khi gửi P", "như trên", kq.soDuDenHan, G);
+  })();
+
+  // ---- T2: có lãi kép ----
+  [[12e6, 0, 12, 4.8], [10e6, 2e6, 18, 6], [20e6, 1e6, 24, 5.5]].forEach(function (c, i) {
+    var G = c[0], PV = c[1], n = c[2], lai = c[3], r = lai / 100 / 12;
+    var P = M.canDeDanh(G, PV, n, r);
+    var fN = Math.pow(1 + r, n);
+    var Pdong = (G - PV * fN) * r / (fN - 1);
+    them("T", "T2" + "abc"[i], "Số tiền cần để dành/tháng", "G = " + f(G) + ", PV = " + f(PV) + ", n = " + n + ", lãi " + lai + "%", P, Pdong);
+    var kq = M.moPhong({ G: G, PV: PV, S: P, n: n, laiNam: lai });
+    them("T", "T2" + "abc"[i] + "'", "Số dư đến hạn khi gửi P (phải bằng G)", "như trên", kq.soDuDenHan, G);
+  });
+
+  // ---- T3: có lạm phát ----
+  (function () {
+    var PV = 0, S = 1e6, n = 12, lai = 4.8, pi = 4, r = lai / 100 / 12;
+    var kq = M.moPhong({ G: 1e12, PV: PV, S: S, n: n, laiNam: lai, lamPhatNam: pi });
+    var FV = PV * Math.pow(1 + r, n) + S * (Math.pow(1 + r, n) - 1) / r;
+    them("T", "T3", "Giá trị thực của số dư tháng 12", "S = 1 tr, lãi 4,8%, lạm phát 4%", kq.soDuThucDenHan, FV / Math.pow(1 + pi / 100, n / 12));
+  })();
+
+  // ---- T4: có chi đột xuất ----
+  (function () {
+    var PV = 0, S = 1e6, n = 12, lai = 4.8, E = 2e6, k = 6, r = lai / 100 / 12;
+    var kq = M.moPhong({ G: 1e12, PV: PV, S: S, n: n, laiNam: lai, dotXuat: { soTien: E, thang: k } });
+    var FV = S * (Math.pow(1 + r, n) - 1) / r - E * Math.pow(1 + r, n - k);
+    them("T", "T4", "Số dư tháng 12, chi 2 tr ở tháng 6", "S = 1 tr, lãi 4,8%", kq.soDuDenHan, FV);
+  })();
+
+  // ---- T5: thu nhập giảm ----
+  (function () {
+    var S = 1e6, n = 12, lai = 4.8, thu = 5e6, pt = 20, tu = 7, r = lai / 100 / 12;
+    var kq = M.moPhong({ G: 1e12, PV: 0, S: S, n: n, laiNam: lai, thuNhap: thu, giamThuNhap: { phanTram: pt, tuThang: tu } });
+    var giam = thu * pt / 100; // giảm 1 tr/tháng từ tháng 7 (6 tháng)
+    var FV = S * (Math.pow(1 + r, n) - 1) / r - giam * (Math.pow(1 + r, n - tu + 1) - 1) / r;
+    them("T", "T5", "Số dư tháng 12, thu nhập 5 tr giảm 20% từ tháng 7", "S = 1 tr, lãi 4,8%", kq.soDuDenHan, FV);
+  })();
+
+  // ---- T6: tăng dần tỷ lệ tiết kiệm ----
+  (function () {
+    var kq = M.moPhong({ G: 1e12, PV: 0, S: 500000, n: 12, laiNam: 0, tangDan: { buoc: 100000, moiSoThang: 3, toiDa: 800000 } });
+    them("T", "T6", "Tổng sau 12 tháng, 500k tăng 100k mỗi 3 tháng, tối đa 800k", "lãi 0%", kq.soDuDenHan, 3 * (500000 + 600000 + 700000 + 800000));
+  })();
+
+  // ---- Ca biên ----
+  (function () {
+    var kq = M.moPhong({ G: 5e6, PV: 6e6, S: 0, n: 6, laiNam: 0 });
+    them("B", "B1", "Tiền đang có ≥ mục tiêu: số tháng cần", "PV = 6 tr, G = 5 tr", kq.thangDat, 0, "bang");
+    them("B", "B1'", "Tiền đang có ≥ mục tiêu: cần để dành", "như trên", M.canDeDanh(5e6, 6e6, 6, 0), 0);
+    kq = M.moPhong({ G: 5e6, PV: 1e6, S: 0, n: 6, laiNam: 0, soThangToiDa: 600 });
+    them("B", "B2", "Thu nhập/để dành bằng 0: không bao giờ đạt", "S = 0", kq.thangDat, Infinity, "bang");
+    them("B", "B3", "Thời hạn 1 tháng, có lãi", "G = 3 tr, PV = 1 tr, lãi 6%", M.canDeDanh(3e6, 1e6, 1, 0.005), 3e6 - 1e6 * 1.005);
+    kq = M.moPhong({ G: 1e9, PV: 0, S: 1e6, n: 600, laiNam: 6 });
+    them("B", "B4", "Thời hạn rất dài (600 tháng)", "S = 1 tr, lãi 6%", kq.soDuDenHan, M.giaTriTuongLai(0, 1e6, 600, 0.005));
+    kq = M.moPhong({ G: 0, PV: 0, S: 1e6, n: 12, laiNam: 0 });
+    them("B", "B5", "Mục tiêu bằng 0: đạt ngay", "G = 0", kq.thangDat, 0, "bang");
+    kq = M.moPhong({ G: 1e7, PV: 0, S: 1e6, n: 12, laiNam: 0, thuNhap: 2e6, giamThuNhap: { phanTram: 100, tuThang: 1 } });
+    them("B", "B6", "Chi vượt thu: phát hiện tiền gửi âm", "thu nhập 2 tr giảm 100%", kq.coThangGuiAm ? 1 : 0, 1, "bang");
+    kq = M.moPhong({ G: 1e7, PV: 0, S: 5e5, n: 12, laiNam: 0, dotXuat: { soTien: 3e6, thang: 2 } });
+    them("B", "B7", "Chi đột xuất lớn hơn số dư: phát hiện số dư âm", "chi 3 tr ở tháng 2", kq.coThangAm ? 1 : 0, 1, "bang");
+  })();
+
+  // ---- Số tháng đạt mục tiêu: mô phỏng so với công thức đóng (lưới tham số) ----
+  var tong = 0, khop = 0, vd = [];
+  [0, 3, 4.8, 6, 12].forEach(function (lai) {
+    [2e6, 5e6, 8e6, 15e6, 30e6].forEach(function (G) {
+      [0, 5e5, 2e6].forEach(function (PV) {
+        [1e5, 3e5, 75e4, 1e6, 2e6].forEach(function (S) {
+          var r = lai / 100 / 12;
+          var a = M.moPhong({ G: G, PV: PV, S: S, n: 1, laiNam: lai, soThangToiDa: 600 }).thangDat;
+          var b = M.soThangDat(G, PV, S, r);
+          if (b > 600) b = Infinity;
+          tong++;
+          if (a === b) khop++; else if (vd.length < 5) vd.push([lai, G, PV, S, a, b]);
+        });
+      });
+    });
+  });
+
+  // ---- Hiển thị ----
+  var html = "";
+  function bang(tieuDe, nhom) {
+    html += "<h2>" + tieuDe + "</h2><table><tr><th>Ca</th><th>Mô tả</th><th>Tham số</th><th>Công cụ</th><th>Công thức đóng</th><th>Sai lệch</th><th>Kết quả</th></tr>";
+    ca.filter(function (c) { return c.nhom === nhom; }).forEach(function (c) {
+      var hienSo = c.kieu === "bang" ? String : f;
+      html += "<tr><td>" + c.ma + "</td><td>" + c.mota + "</td><td>" + c.thamSo + "</td><td>" + hienSo(c.congCu) +
+        "</td><td>" + hienSo(c.congThuc) + "</td><td>" + (isFinite(c.lech) ? f4(c.lech) : "–") +
+        "</td><td class=\"" + (c.dat ? "dat\">Đạt" : "truot\">Không đạt") + "</td></tr>";
+    });
+    html += "</table>";
+  }
+  bang("Ca đối chiếu công thức đóng (T1–T6)", "T");
+  bang("Ca biên", "B");
+  html += "<h2>Số tháng đạt mục tiêu: mô phỏng so với công thức đóng</h2><p>Lưới " + tong +
+    " tổ hợp (lãi 0–12%/năm, mục tiêu 2–30 tr, tiền đang có 0–2 tr, để dành 100 nghìn–2 tr/tháng): <b>" +
+    khop + "/" + tong + "</b> tổ hợp trùng khớp.</p>";
+  if (vd.length) html += "<p>Ví dụ lệch: " + JSON.stringify(vd) + "</p>";
+  var soDat = ca.filter(function (c) { return c.dat; }).length;
+  html = '<p class="tong">Tổng: ' + soDat + "/" + ca.length + " ca đạt; " + khop + "/" + tong + " tổ hợp số tháng trùng khớp.</p>" + html;
+  document.getElementById("kq").innerHTML = html;
+  window.KET_QUA_KIEM_THU = { soDat: soDat, tongCa: ca.length, khop: khop, tong: tong, ca: ca };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#059669">
+<title>SmartSave – Kế hoạch tiết kiệm cho sinh viên</title>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } } };
+</script>
+<style>
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: slideUpFade .35s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes slideUpFade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .tab-panel.active, .toast { animation: none !important; } }
+  .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+  input[type=range] { accent-color: #059669; }
+  .money { font-variant-numeric: tabular-nums; }
+  details > summary { list-style: none; } details > summary::-webkit-details-marker { display: none; }
+  details[open] .xoay { transform: rotate(180deg); }
+  .toast { animation: slideUpFade .3s ease both; }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+</style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50/80 via-teal-50/40 to-white min-h-screen text-slate-800 font-sans flex flex-col selection:bg-emerald-200 selection:text-emerald-900">
+
+<div id="toast-container" class="fixed bottom-24 sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+
+<!-- Header -->
+<header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-emerald-100/80 shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+    <button onclick="switchTab('overview')" class="flex items-center gap-2.5 group text-left">
+      <span class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 group-hover:scale-105 transition-transform">
+        <i data-lucide="sprout" class="w-6 h-6"></i>
+      </span>
+      <span>
+        <span class="text-xl font-extrabold tracking-tight text-slate-900">Smart<span class="text-emerald-600">Save</span></span>
+        <span class="block text-[11px] font-medium text-emerald-600/80 -mt-1">Kế hoạch tiết kiệm cho sinh viên</span>
+      </span>
+    </button>
+    <!-- Menu tab (máy tính) -->
+    <nav class="hidden md:flex items-center gap-1.5 bg-emerald-50/80 p-1.5 rounded-2xl border border-emerald-100">
+      <button data-tab="overview" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Tổng quan</button>
+      <button data-tab="plan" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition"><i data-lucide="calculator" class="w-4 h-4"></i>Lập kế hoạch</button>
+      <button data-tab="scenario" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition"><i data-lucide="cloud-lightning" class="w-4 h-4"></i>Thử bất ngờ</button>
+      <button data-tab="goals" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition"><i data-lucide="target" class="w-4 h-4"></i>Mục tiêu của tôi<span class="goal-badge ml-0.5 px-1.5 text-xs rounded-full bg-emerald-200/80 text-emerald-800 font-bold">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-28 md:pb-12">
+
+  <!-- ================= TAB 1: TỔNG QUAN ================= -->
+  <section id="tab-overview" class="tab-panel">
+    <div class="bg-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xl shadow-emerald-900/5 border border-emerald-100/80 relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-80 h-80 bg-emerald-100/50 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-100/50 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold shadow-sm">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i><span>DÀNH CHO SINH VIÊN</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+            TIẾT KIỆM THÔNG MINH<br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">ĐẠT MỤC TIÊU ĐÚNG HẠN</span>
+          </h1>
+          <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-xl">
+            Nhập món đồ bạn muốn mua và số tiền để dành được mỗi tháng. SmartSave cho biết <strong class="text-emerald-700">khi nào bạn đạt được</strong>,
+            cần để dành bao nhiêu để kịp hạn, và kế hoạch thay đổi ra sao nếu có chuyện bất ngờ.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="switchTab('plan')" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-bold text-base shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition flex items-center gap-2.5">
+              <span>Lập kế hoạch ngay</span><i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+            <button onclick="switchTab('scenario')" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-700 border-2 border-emerald-200 font-semibold text-base active:scale-[0.98] transition flex items-center gap-2">
+              <i data-lucide="cloud-lightning" class="w-4 h-4"></i><span>Thử bất ngờ</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-100">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600"><span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="timer" class="w-4 h-4"></i></span><span>Nhập dưới 1 phút</span></div>
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600"><span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="smartphone" class="w-4 h-4"></i></span><span>Dùng tốt trên điện thoại</span></div>
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600"><span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="lock" class="w-4 h-4"></i></span><span>Dữ liệu chỉ ở máy bạn</span></div>
+          </div>
+        </div>
+
+        <!-- Thẻ minh họa: kế hoạch mẫu tính thật -->
+        <div class="lg:col-span-5">
+          <div class="bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 rounded-3xl p-7 text-white shadow-2xl shadow-emerald-600/25">
+            <div class="flex justify-between items-start mb-5">
+              <div>
+                <span class="text-emerald-100 text-xs font-semibold uppercase tracking-wider">Ví dụ kế hoạch</span>
+                <h3 class="text-xl font-bold mt-0.5">💻 Mua laptop 8 triệu</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold">750.000 đ/tháng</span>
+            </div>
+            <div class="p-5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20">
+              <div class="text-emerald-100 text-sm">Đạt mục tiêu sau</div>
+              <div class="flex items-baseline gap-1 mt-1"><span id="demo-thang" class="text-5xl font-extrabold tracking-tight">11</span><span class="text-lg font-medium text-emerald-100">tháng</span></div>
+              <div class="mt-5 pt-4 border-t border-white/15">
+                <div id="demo-cot" class="flex items-end justify-between gap-1.5 h-20"></div>
+                <div class="flex justify-between text-[11px] text-emerald-100 mt-2 font-medium"><span>T1</span><span>T4</span><span>T8</span><span id="demo-cuoi">T11</span></div>
+              </div>
+            </div>
+            <p class="text-xs text-emerald-50 mt-4">Để dành 1.000.000 đ/tháng thì đạt sau 8 tháng. Bấm "Lập kế hoạch" để nhập số của bạn.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Số liệu khảo sát -->
+    <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm"><div class="text-3xl font-extrabold text-emerald-700">53,7%</div><p class="text-sm text-slate-600 mt-1">sinh viên đang để dành thấp hơn mức cần để đạt mục tiêu đúng hạn</p></div>
+      <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm"><div class="text-3xl font-extrabold text-emerald-700">25,2%</div><p class="text-sm text-slate-600 mt-1">trả lời đúng câu hỏi về lãi kép, dù 69,6% tự tin tự tính được</p></div>
+      <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm"><div class="text-3xl font-extrabold text-emerald-700">31,4%</div><p class="text-sm text-slate-600 mt-1">gặp khó vì thường phát sinh khoản chi ngoài dự kiến</p></div>
+    </div>
+    <p class="text-xs text-slate-400 mt-3">Nguồn: khảo sát 558 sinh viên của nhóm, tháng 11/2026.</p>
+  </section>
+
+  <!-- ================= TAB 2: LẬP KẾ HOẠCH ================= -->
+  <section id="tab-plan" class="tab-panel">
+    <div class="bg-white rounded-3xl p-5 sm:p-10 shadow-xl shadow-emerald-900/5 border border-emerald-100">
+      <div class="max-w-2xl mb-6">
+        <span class="text-emerald-600 font-bold text-xs uppercase tracking-wider">Công cụ mô phỏng</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Lập kế hoạch tiết kiệm</h2>
+        <p class="text-slate-500 mt-1">Chọn mục tiêu, nhập số tiền để dành mỗi tháng, kết quả cập nhật ngay.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- Nhập liệu -->
+        <div class="lg:col-span-7 space-y-5 bg-slate-50/70 p-4 sm:p-6 rounded-2xl border border-slate-100">
+          <div>
+            <label class="block font-semibold text-slate-700 text-sm mb-2">Mục tiêu</label>
+            <div id="mau-muc-tieu" class="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
+              <button data-icon="💻" data-ten="Mua laptop" data-tien="8000000" data-thang="8" class="mau shrink-0 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold active:scale-95 transition">💻 Laptop</button>
+              <button data-icon="✈️" data-ten="Du lịch" data-tien="5000000" data-thang="6" class="mau shrink-0 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold active:scale-95 transition">✈️ Du lịch</button>
+              <button data-icon="🎓" data-ten="Học phí" data-tien="10000000" data-thang="6" class="mau shrink-0 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold active:scale-95 transition">🎓 Học phí</button>
+              <button data-icon="🛡️" data-ten="Quỹ dự phòng" data-tien="3000000" data-thang="3" class="mau shrink-0 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold active:scale-95 transition">🛡️ Dự phòng</button>
+              <button data-icon="🏁" data-ten="Sau tốt nghiệp" data-tien="20000000" data-thang="24" class="mau shrink-0 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold active:scale-95 transition">🏁 Sau tốt nghiệp</button>
+            </div>
+            <p class="text-xs text-slate-400 mt-1.5">Mức gợi ý theo khảo sát 558 sinh viên; bạn có thể sửa.</p>
+          </div>
+
+          <div>
+            <label for="ten" class="block font-semibold text-slate-700 text-sm mb-1.5">Tên mục tiêu</label>
+            <input id="ten" type="text" value="Mua laptop" maxlength="40" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none bg-white text-slate-800 transition">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="G" class="block font-semibold text-slate-700 text-sm mb-1.5">Số tiền cần có</label>
+              <div class="relative"><input id="G" class="tien money w-full pl-4 pr-8 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none bg-white font-bold text-slate-800 transition" inputmode="numeric" value="8.000.000"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">đ</span></div>
+            </div>
+            <div>
+              <label for="n" class="block font-semibold text-slate-700 text-sm mb-1.5">Muốn đạt trong</label>
+              <div class="relative"><input id="n" type="number" min="1" max="600" inputmode="numeric" value="8" class="w-full pl-4 pr-14 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none bg-white font-bold text-slate-800 transition"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">tháng</span></div>
+            </div>
+          </div>
+
+          <div>
+            <label for="PV" class="block font-semibold text-slate-700 text-sm mb-1.5">Đã có sẵn cho mục tiêu này</label>
+            <div class="relative"><input id="PV" class="tien money w-full pl-4 pr-8 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none bg-white font-bold text-slate-800 transition" inputmode="numeric" value="0"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">đ</span></div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="S" class="font-semibold text-slate-700 text-sm">Mỗi tháng để dành được</label>
+              <span id="S-nhan" class="text-emerald-700 font-bold text-sm bg-emerald-100/70 px-2.5 py-0.5 rounded-lg money">750.000 đ</span>
+            </div>
+            <div class="relative"><input id="S" class="tien money w-full pl-4 pr-8 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none bg-white font-bold text-lg text-slate-800 transition" inputmode="numeric" value="750.000"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">đ</span></div>
+            <input id="keoS" type="range" min="0" max="5000000" step="50000" value="750000" class="w-full mt-3 cursor-pointer" aria-label="Kéo để chỉnh số tiền để dành">
+            <div class="flex justify-between text-xs text-slate-400 mt-1"><span>0</span><span>1 triệu</span><span>2,5 triệu</span><span>5 triệu</span></div>
+          </div>
+
+          <details class="rounded-xl border border-slate-200 bg-white">
+            <summary class="flex items-center justify-between px-4 py-3 cursor-pointer font-semibold text-sm text-emerald-700">
+              <span class="flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Tùy chọn nâng cao</span>
+              <i data-lucide="chevron-down" class="xoay w-4 h-4 transition-transform"></i>
+            </summary>
+            <div class="px-4 pb-4 space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="laiNam" class="block text-sm font-semibold text-slate-700 mb-1.5">Lãi suất (%/năm)</label>
+                  <input id="laiNam" inputmode="decimal" value="0" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none font-semibold">
+                </div>
+                <div>
+                  <label for="lamPhatNam" class="block text-sm font-semibold text-slate-700 mb-1.5">Lạm phát (%/năm)</label>
+                  <input id="lamPhatNam" inputmode="decimal" value="0" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none font-semibold">
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-100 flex gap-2.5 text-xs text-emerald-800">
+                <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-emerald-600"></i>
+                <p><strong>Lãi kép:</strong> lãi tháng trước được cộng vào gốc và tiếp tục sinh lãi. 10 triệu, lãi 2%/năm, sau 5 năm có khoảng 11,04 triệu (không phải 10,2 triệu). Công cụ tính lãi theo tháng, tiền gửi cuối tháng.</p>
+              </div>
+              <div>
+                <span class="block text-sm font-semibold text-slate-700 mb-1.5">Tăng dần số tiền để dành</span>
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label for="tdBuoc" class="block text-xs text-slate-500 mb-1">Tăng thêm</label><input id="tdBuoc" class="tien money w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-semibold" inputmode="numeric" value="0"></div>
+                  <div><label for="tdMoi" class="block text-xs text-slate-500 mb-1">Mỗi (tháng)</label><input id="tdMoi" type="number" min="1" value="3" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-semibold"></div>
+                  <div><label for="tdToiDa" class="block text-xs text-slate-500 mb-1">Tối đa</label><input id="tdToiDa" class="tien money w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-semibold" inputmode="numeric" value="0"></div>
+                </div>
+                <p class="text-xs text-slate-400 mt-1.5">Ví dụ: 500.000 đ, cứ 3 tháng tăng 100.000 đ. Để 0 nếu không dùng.</p>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Kết quả -->
+        <div id="the-ket-qua" class="lg:col-span-5 lg:sticky lg:top-24 bg-gradient-to-br from-emerald-50 to-teal-50/70 rounded-2xl p-5 sm:p-7 border-2 border-dashed border-emerald-300">
+          <span class="inline-block px-3 py-1 rounded-full bg-white text-emerald-700 text-xs font-bold shadow-sm">Kết quả dự tính</span>
+          <div class="mt-4">
+            <p class="text-sm text-slate-500 font-medium">Cần để dành mỗi tháng để kịp hạn</p>
+            <div id="kqCan" class="money text-3xl sm:text-4xl font-extrabold text-emerald-700 mt-1 tracking-tight">–</div>
+          </div>
+          <div class="mt-5 space-y-2.5 pt-4 border-t border-emerald-200/70 text-sm">
+            <div class="flex justify-between gap-3"><span class="text-slate-600">Với mức của bạn, đạt sau</span><span id="kqThang" class="font-bold text-slate-800 text-right">–</span></div>
+            <div class="flex justify-between gap-3"><span class="text-slate-600">Đến hạn bạn có</span><span id="kqDenHan" class="money font-semibold text-slate-800 text-right">–</span></div>
+            <div class="flex justify-between gap-3"><span class="text-slate-600">Tiền lãi (nếu có)</span><span id="kqLai" class="money font-semibold text-emerald-600 text-right">–</span></div>
+          </div>
+          <div id="trangThai" class="mt-4 rounded-xl px-3.5 py-3 text-sm font-medium hidden"></div>
+          <ul id="goiY" class="mt-3 space-y-1.5 text-sm text-slate-700"></ul>
+          <p id="kqThuc" class="mt-2 text-xs text-slate-500"></p>
+          <button id="nut-luu" class="mt-5 w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i><span>Lưu vào Mục tiêu của tôi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Biểu đồ -->
+      <div class="mt-6 rounded-2xl border border-slate-100 bg-white p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-slate-900">Số tiền tích lũy theo tháng</h3>
+          <span class="text-xs text-slate-400">Chạm để xem từng tháng</span>
+        </div>
+        <div id="bieuDo" class="relative" style="touch-action: pan-y"></div>
+        <div class="flex flex-wrap gap-4 text-xs text-slate-500 mt-2">
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-emerald-600"></span>Kế hoạch của bạn</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-slate-400"></span>Mục tiêu</span>
+        </div>
+      </div>
+
+      <!-- So sánh -->
+      <div class="mt-6 rounded-2xl border border-slate-100 bg-white p-4 sm:p-6">
+        <h3 class="font-bold text-slate-900 mb-3">So sánh các mức để dành</h3>
+        <div id="so-sanh" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+
+      <details class="mt-6 rounded-2xl border border-slate-100 bg-white">
+        <summary class="flex items-center justify-between px-4 sm:px-6 py-4 cursor-pointer font-bold text-slate-900">
+          Chi tiết từng tháng <i data-lucide="chevron-down" class="xoay w-4 h-4 text-slate-400 transition-transform"></i>
+        </summary>
+        <div class="overflow-x-auto px-4 sm:px-6 pb-4">
+          <table class="w-full text-sm money">
+            <thead class="text-xs text-slate-500"><tr class="border-b border-slate-100"><th class="text-left py-2 font-semibold">Tháng</th><th class="text-right font-semibold">Gửi</th><th class="text-right font-semibold">Lãi</th><th class="text-right font-semibold">Chi đột xuất</th><th class="text-right font-semibold">Số dư</th></tr></thead>
+            <tbody id="bangThang"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: THỬ BẤT NGỜ ================= -->
+  <section id="tab-scenario" class="tab-panel">
+    <div class="bg-white rounded-3xl p-5 sm:p-10 shadow-xl shadow-emerald-900/5 border border-emerald-100">
+      <div class="max-w-2xl mb-6">
+        <span class="text-emerald-600 font-bold text-xs uppercase tracking-wider">Nếu... thì...</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Thử bất ngờ</h2>
+        <p class="text-slate-500 mt-1">Dùng kế hoạch ở tab "Lập kế hoạch" và xem nó thay đổi thế nào khi thu nhập giảm hoặc có khoản chi ngoài dự kiến.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="lg:col-span-7 space-y-5 bg-slate-50/70 p-4 sm:p-6 rounded-2xl border border-slate-100">
+          <div class="rounded-xl bg-white border border-slate-200 p-4">
+            <div class="flex items-center gap-2 font-bold text-slate-800 mb-3"><i data-lucide="trending-down" class="w-4 h-4 text-amber-600"></i>Thu nhập giảm</div>
+            <label for="thuNhap" class="block text-sm font-semibold text-slate-700 mb-1.5">Thu nhập mỗi tháng</label>
+            <div class="relative mb-3"><input id="thuNhap" class="tien money w-full pl-4 pr-8 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none font-bold" inputmode="numeric" value="4.000.000"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">đ</span></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label for="giamPT" class="block text-sm font-semibold text-slate-700 mb-1.5">Giảm (%)</label><input id="giamPT" type="number" min="0" max="100" inputmode="numeric" value="0" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none font-bold"></div>
+              <div><label for="giamTu" class="block text-sm font-semibold text-slate-700 mb-1.5">Từ tháng thứ</label><input id="giamTu" type="number" min="1" inputmode="numeric" value="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none font-bold"></div>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">Giả định chi tiêu giữ nguyên, nên phần thu nhập bị giảm được trừ thẳng vào tiền để dành.</p>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 p-4">
+            <div class="flex items-center gap-2 font-bold text-slate-800 mb-3"><i data-lucide="siren" class="w-4 h-4 text-rose-600"></i>Khoản chi đột xuất</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label for="dxTien" class="block text-sm font-semibold text-slate-700 mb-1.5">Số tiền</label><div class="relative"><input id="dxTien" class="tien money w-full pl-4 pr-8 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none font-bold" inputmode="numeric" value="0"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">đ</span></div></div>
+              <div><label for="dxThang" class="block text-sm font-semibold text-slate-700 mb-1.5">Vào tháng thứ</label><input id="dxThang" type="number" min="1" inputmode="numeric" value="4" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none font-bold"></div>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button id="mauBatLoi" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 active:scale-[0.98] transition">Thử ví dụ: giảm 20%, phát sinh 1 triệu</button>
+            <button id="boTinhHuong" class="sm:w-40 py-3 px-4 rounded-xl border border-slate-200 bg-white text-slate-600 font-semibold text-sm hover:bg-slate-50 active:scale-[0.98] transition">Bỏ tình huống</button>
+          </div>
+        </div>
+        <div class="lg:col-span-5 lg:sticky lg:top-24 bg-gradient-to-br from-amber-50 to-orange-50/60 rounded-2xl p-5 sm:p-7 border-2 border-dashed border-amber-300">
+          <span class="inline-block px-3 py-1 rounded-full bg-white text-amber-700 text-xs font-bold shadow-sm">Kết quả với tình huống</span>
+          <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
+            <div class="bg-white/70 rounded-xl p-3"><p class="text-slate-500">Bình thường</p><p id="thThuong" class="font-extrabold text-slate-800 text-lg mt-0.5">–</p></div>
+            <div class="bg-white/70 rounded-xl p-3"><p class="text-slate-500">Có tình huống</p><p id="thCo" class="font-extrabold text-amber-700 text-lg mt-0.5">–</p></div>
+          </div>
+          <div id="ttTinhHuong" class="mt-4 text-sm text-slate-700 leading-relaxed">Nhập thu nhập giảm hoặc khoản chi đột xuất ở bên trái để xem kết quả.</div>
+        </div>
+      </div>
+      <div class="mt-6 rounded-2xl border border-slate-100 bg-white p-4 sm:p-6">
+        <h3 class="font-bold text-slate-900 mb-3">So sánh hai kịch bản</h3>
+        <div id="bieuDoTH" class="relative" style="touch-action: pan-y"></div>
+        <div class="flex flex-wrap gap-4 text-xs text-slate-500 mt-2">
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-emerald-600"></span>Bình thường</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-amber-500"></span>Có tình huống</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-slate-400"></span>Mục tiêu</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 4: MỤC TIÊU CỦA TÔI ================= -->
+  <section id="tab-goals" class="tab-panel">
+    <div class="bg-white rounded-3xl p-5 sm:p-10 shadow-xl shadow-emerald-900/5 border border-emerald-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-emerald-600 font-bold text-xs uppercase tracking-wider">Theo dõi tiến độ</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Mục tiêu của tôi</h2>
+          <p class="text-slate-500 mt-1">Ghi lại mỗi lần bạn để dành để xem còn bao xa. Dữ liệu chỉ lưu trên máy này.</p>
+        </div>
+        <button onclick="switchTab('plan')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 active:scale-[0.98] transition flex items-center gap-2 self-start sm:self-auto">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i><span>Thêm mục tiêu mới</span>
+        </button>
+      </div>
+      <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+  </section>
+
+  <p class="text-xs text-slate-400 mt-6 max-w-3xl">Kết quả chỉ để tham khảo, phụ thuộc vào số liệu và giả định bạn nhập; không phải tư vấn đầu tư, không phải sản phẩm ngân hàng và không bảo đảm số tiền thực tế trong tương lai. <a href="kiem_thu.html" class="underline hover:text-emerald-700">Kiểm thử mô hình tính toán</a>.</p>
+</main>
+
+<!-- Thanh tab dưới cùng (điện thoại) -->
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-md border-t border-emerald-100 shadow-[0_-4px_20px_rgba(6,78,59,0.06)]" style="padding-bottom: env(safe-area-inset-bottom)">
+  <div class="grid grid-cols-4">
+    <button data-tab="overview" class="nav-mb flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold"><i data-lucide="layout-dashboard" class="w-5 h-5"></i>Tổng quan</button>
+    <button data-tab="plan" class="nav-mb flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold"><i data-lucide="calculator" class="w-5 h-5"></i>Kế hoạch</button>
+    <button data-tab="scenario" class="nav-mb flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold"><i data-lucide="cloud-lightning" class="w-5 h-5"></i>Thử bất ngờ</button>
+    <button data-tab="goals" class="nav-mb relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold"><i data-lucide="target" class="w-5 h-5"></i>Mục tiêu<span class="goal-badge absolute top-1.5 right-[calc(50%-20px)] min-w-[16px] h-4 px-1 text-[10px] leading-4 rounded-full bg-emerald-600 text-white">0</span></button>
+  </div>
+</nav>
+
+<footer class="border-t border-emerald-100/80 bg-white/60 py-5 mb-16 md:mb-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+    <div class="flex items-center gap-1.5 font-semibold text-slate-700"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>SmartSave · Đồ án sinh viên 2026</div>
+    <p>Công cụ mô phỏng kế hoạch tiết kiệm, dùng cho mục đích học tập.</p>
+  </div>
+</footer>
+
+<script src="mo_hinh.js?v=3"></script>
+<script src="app.js?v=3"></script>
+</body>
+</html>
